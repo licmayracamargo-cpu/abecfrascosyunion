@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos del Alfabeto: Mayúsculas y Minúsculas</title>
+    <!-- Tipografía redondeada infantil Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos base y colores infantiles alegres */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Comic Sans MS', sans-serif;
+            margin: 0;
+            padding: 16px;
+            background: linear-gradient(135deg, #FFF3B0 0%, #FFD6E0 50%, #C2F0FC 100%);
+            min-height: 100vh;
+            color: #333;
+            text-align: center;
+        }
+
+        h1 {
+            color: #FF595E;
+            font-size: clamp(1.7rem, 4vw, 2.5rem);
+            text-shadow: 2px 2px 0px #fff;
+            margin: 8px 0 16px;
+        }
+
+        /* Pestañas de navegación */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            font-family: inherit;
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            font-weight: 600;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background-color: #ffffff;
+            color: #555;
+            box-shadow: 0 5px 0 #d9d9d9;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background-color: #1982C4;
+            color: #ffffff;
+            box-shadow: 0 5px 0 #0f5685;
+            transform: translateY(-2px);
+        }
+
+        /* Contenedor principal de cada juego */
+        .game-container {
+            display: none;
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 4px solid #fff;
+        }
+
+        .game-container.active {
+            display: block;
+        }
+
+        /* Barra de controles */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            color: #fff;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-action:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-audio { background-color: #8AC926; }
+        .btn-order { background-color: #6A4C93; }
+        .btn-reset { background-color: #FFCA3A; color: #333; }
+
+        /* Mensaje de estado y retroalimentación */
+        .status-msg {
+            font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+            font-weight: 600;
+            min-height: 44px;
+            color: #1982C4;
+            background: #F0F9FF;
+            border: 2px solid #BAE6FD;
+            border-radius: 18px;
+            padding: 8px 16px;
+            margin: 0 auto 20px;
+            max-width: 820px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-msg.success {
+            color: #1B4332;
+            background: #D8F3DC;
+            border-color: #52B788;
+        }
+
+        .status-msg.error {
+            color: #9B2226;
+            background: #FFE5E6;
+            border-color: #FF595E;
+        }
+
+        /* ================= JUEGO 1: LOS DOS FRASCOS ================= */
+        .jars-area {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .jar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: min(100%, 340px);
+            cursor: pointer;
+        }
+
+        .jar-lid {
+            width: 60%;
+            height: 28px;
+            border-radius: 14px 14px 6px 6px;
+            box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15);
+            margin-bottom: -4px;
+            z-index: 2;
+        }
+
+        #jar-upper-wrapper .jar-lid { background-color: #FF595E; }
+        #jar-lower-wrapper .jar-lid { background-color: #1982C4; }
+
+        .jar {
+            width: 100%;
+            min-height: 220px;
+            border-radius: 30px 30px 45px 45px;
+            border: 6px solid #fff;
+            padding: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            justify-content: center;
+            gap: 7px;
+            box-shadow: inset 0 0 25px rgba(255, 255, 255, 0.85), 0 8px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-style 0.18s ease;
+            position: relative;
+        }
+
+        #jar-upper {
+            background: rgba(255, 89, 94, 0.16);
+            border-color: #FF595E;
+        }
+
+        #jar-lower {
+            background: rgba(25, 130, 196, 0.16);
+            border-color: #1982C4;
+        }
+
+        .jar.drag-over,
+        .jar.tap-ready {
+            transform: scale(1.04);
+            border-style: dashed;
+            box-shadow: 0 0 0 5px rgba(255, 202, 58, 0.55), 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .jar-label {
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-top: 10px;
+            padding: 6px 22px;
+            border-radius: 20px;
+            color: #fff;
+        }
+
+        #jar-upper-wrapper .jar-label { background-color: #FF595E; }
+        #jar-lower-wrapper .jar-label { background-color: #1982C4; }
+
+        .next-badge {
+            margin-top: 8px;
+            font-size: 1.15rem;
+            color: #444;
+            background: #fff;
+            padding: 5px 16px;
+            border-radius: 16px;
+            border: 2px solid #e5e7eb;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .next-badge strong {
+            font-size: 1.3rem;
+        }
+
+        .pool-title {
+            font-size: 1.15rem;
+            color: #555;
+            margin: 10px 0;
+        }
+
+        /* Zona de letras sueltas */
+        .letters-pool {
+            background: #FFF9E6;
+            border: 4px dashed #FFCA3A;
+            border-radius: 25px;
+            padding: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            min-height: 150px;
+            touch-action: manipulation;
+        }
+
+        .letter-tile {
+            width: 52px;
+            height: 52px;
+            background-color: #fff;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.85rem;
+            font-weight: 700;
+            cursor: grab;
+            box-shadow: 0 5px 0 #d1d5db;
+            transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+            border: 3px solid transparent;
+            touch-action: none;
+        }
+
+        .letter-tile.upper { color: #FF595E; border-color: #FF999C; }
+        .letter-tile.lower { color: #1982C4; border-color: #8ECAE6; }
+
+        /* Estado seleccionado para modo clic/toque */
+        .letter-tile.selected {
+            transform: scale(1.16) translateY(-4px);
+            background-color: #FFF3B0;
+            border-color: #FFCA3A;
+            box-shadow: 0 8px 0 #E0A800, 0 0 12px rgba(255, 202, 58, 0.8);
+            z-index: 10;
+        }
+
+        /* Estado mientras se arrastra con Pointer Events */
+        .letter-tile.dragging {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            cursor: grabbing;
+            transform: scale(1.18);
+            box-shadow: 0 14px 26px rgba(0, 0, 0, 0.22);
+        }
+
+        /* Fichas ya guardadas dentro de un frasco */
+        .letter-tile.in-jar {
+            width: 38px;
+            height: 38px;
+            font-size: 1.3rem;
+            cursor: default;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.1);
+            touch-action: auto;
+        }
+
+        /* Animación de pulso para la ayuda de audio */
+        .letter-tile.hint-glow {
+            animation: pulseGlow 1s infinite;
+            background-color: #FFF3B0;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 202, 58, 0.9); }
+            50% { transform: scale(1.18); box-shadow: 0 0 18px 6px rgba(255, 202, 58, 0.85); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 202, 58, 0.9); }
+        }
+
+        /* ================= JUEGO 2: UNE LAS PAREJAS ================= */
+        .info-box {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .info-card {
+            flex: 1;
+            min-width: 260px;
+            max-width: 480px;
+            padding: 16px 20px;
+            border-radius: 22px;
+            text-align: left;
+            font-size: 1.05rem;
+            line-height: 1.45;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .info-upper {
+            background-color: #FFE5E6;
+            border-left: 8px solid #FF595E;
+        }
+
+        .info-lower {
+            background-color: #E0F4FF;
+            border-left: 8px solid #1982C4;
+        }
+
+        .info-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.3rem;
+        }
+
+        .info-card p {
+            margin: 0 0 12px 0;
+        }
+
+        .info-upper h3 { color: #D9383D; }
+        .info-lower h3 { color: #116699; }
+
+        .matching-board {
+            position: relative;
+            padding: 22px 12px;
+            background: #F8FAFC;
+            border-radius: 25px;
+            border: 3px solid #E2E8F0;
+        }
+
+        #match-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .match-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .match-row.top-row {
+            margin-bottom: 84px;
+        }
+
+        .match-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            border: 3px solid #ccc;
+            background-color: #fff;
+            font-family: inherit;
+            font-size: 1.55rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 4px 0 #d1d5db;
+        }
+
+        .match-btn.upper { color: #FF595E; border-color: #FF999C; }
+        .match-btn.lower { color: #1982C4; border-color: #8ECAE6; }
+
+        .match-btn.selected {
+            transform: scale(1.16);
+            background-color: #FFF3B0;
+            border-color: #FFCA3A;
+            box-shadow: 0 5px 0 #E0A800;
+        }
+
+        .match-btn.matched {
+            background-color: #D8F3DC;
+            border-color: #52B788;
+            color: #1B4332;
+            box-shadow: 0 2px 0 #52B788;
+            cursor: default;
+        }
+
+        .match-btn.wrong {
+            animation: shake 0.4s;
+            background-color: #FFD6D6;
+            border-color: #FF595E;
+            color: #9B2226;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 600px) {
+            .letter-tile {
+                width: 46px;
+                height: 46px;
+                font-size: 1.6rem;
+            }
+            .match-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 1.35rem;
+            }
+            .match-row.top-row {
+                margin-bottom: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🌈 Juegos del Alfabeto 🎈</h1>
+
+    <!-- Pestañas principales -->
+    <div class="tabs">
+        <button class="tab-btn active" type="button" onclick="switchGame('jars-game', this)">🏺 Juego 1: Los Dos Frascos</button>
+        <button class="tab-btn" type="button" onclick="switchGame('match-game', this)">🔗 Juego 2: Une las Parejas</button>
+    </div>
+
+    <!-- ==================== JUEGO 1: LOS DOS FRASCOS ==================== -->
+    <section id="jars-game" class="game-container active">
+        <div class="controls">
+            <button class="btn-action btn-audio" type="button" onclick="speakNextHint()">🔊 Ayuda de Audio (Siguiente Letra)</button>
+            <button class="btn-action btn-order" type="button" onclick="speakFullAlphabet()">🎵 Escuchar el Alfabeto</button>
+            <button class="btn-action btn-reset" type="button" onclick="initJarsGame()">🔄 Reiniciar Juego</button>
+        </div>
+
+        <div id="jars-status" class="status-msg">
+            Arrastra o toca una letra y luego toca su frasco en orden alfabético (empezando por la A y la a).
+        </div>
+
+        <div class="jars-area">
+            <!-- Frasco Rojo: MAYÚSCULAS -->
+            <div class="jar-wrapper" id="jar-upper-wrapper" onclick="handleJarClick('upper')">
+                <div class="jar-lid"></div>
+                <div class="jar" id="jar-upper" data-jar="upper"></div>
+                <div class="jar-label">MAYÚSCULAS</div>
+                <div class="next-badge" id="next-upper-badge">Siguiente: <strong>A</strong></div>
+            </div>
+
+            <!-- Frasco Azul: minúsculas -->
+            <div class="jar-wrapper" id="jar-lower-wrapper" onclick="handleJarClick('lower')">
+                <div class="jar-lid"></div>
+                <div class="jar" id="jar-lower" data-jar="lower"></div>
+                <div class="jar-label">minúsculas</div>
+                <div class="next-badge" id="next-lower-badge">Siguiente: <strong>a</strong></div>
+            </div>
+        </div>
+
+        <p class="pool-title">👇 <strong>Arrastra</strong> la letra a su frasco o <strong>tócala</strong> y luego toca el frasco correcto 👇</p>
+        <div class="letters-pool" id="letters-pool"></div>
+    </section>
+
+    <!-- ==================== JUEGO 2: UNE LAS PAREJAS ==================== -->
+    <section id="match-game" class="game-container">
+        <!-- Tarjetas educativas -->
+        <div class="info-box">
+            <div class="info-card info-upper">
+                <h3>🔴 ¿Por qué se llaman MAYÚSCULAS?</h3>
+                <p>La palabra viene de <strong>"mayor"</strong> (más grande). Se usan al empezar oraciones, títulos y en nombres propios.</p>
+                <button class="btn-action btn-audio" type="button" style="padding: 7px 14px; font-size: 0.92rem;" onclick="speakText('Las mayúsculas se llaman así porque la palabra viene de mayor, es decir, más grande. Se usan al empezar oraciones, títulos y en nombres propios.')">🔊 Escuchar</button>
+            </div>
+            <div class="info-card info-lower">
+                <h3>🔵 ¿Por qué se llaman minúsculas?</h3>
+                <p>La palabra viene de <strong>"menor"</strong> (más pequeña). Se usan casi todo el tiempo en el resto de las palabras.</p>
+                <button class="btn-action btn-audio" type="button" style="padding: 7px 14px; font-size: 0.92rem;" onclick="speakText('Las minúsculas se llaman así porque la palabra viene de menor, es decir, más pequeña. Se usan casi todo el tiempo en el resto de las palabras.')">🔊 Escuchar</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-action btn-audio" type="button" onclick="speakText('Toca una letra mayúscula en la fila de arriba y luego busca su pareja minúscula en la fila de abajo para unirlas con una línea verde.')">🔊 Instrucciones</button>
+            <button class="btn-action btn-reset" type="button" onclick="initMatchGame()">🔄 Reiniciar y Mezclar</button>
+        </div>
+
+        <div id="match-status" class="status-msg">
+            Toca una letra de arriba (MAYÚSCULA) y luego su pareja de abajo (minúscula).
+        </div>
+
+        <div class="matching-board" id="matching-board">
+            <svg id="match-lines"></svg>
+            <div class="match-row top-row" id="upper-row"></div>
+            <div class="match-row" id="lower-row"></div>
+        </div>
+    </section>
+
+    <script>
+        // Alfabeto español completo (27 letras incluyendo la Ñ)
+        const ALPHABET_UPPER = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+        const ALPHABET_LOWER = "abcdefghijklmnñopqrstuvwxyz".split("");
+
+        // ================= SÍNTESIS DE VOZ EN ESPAÑOL =================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'es-ES';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.08;
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                // Evita errores si el navegador restringe el audio
+            }
+        }
+
+        // Actualiza el mensaje de estado con estilo visual
+        function setStatus(elementId, message, type = '') {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = 'status-msg' + (type ? ` ${type}` : '');
+        }
+
+        // Mezcla aleatoria Fisher-Yates
+        function shuffle(array) {
+            const copy = array.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Cambio entre pestañas de juego
+        function switchGame(gameId, btn) {
+            document.querySelectorAll('.game-container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(gameId).classList.add('active');
+            btn.classList.add('active');
+
+            if (gameId === 'match-game') {
+                // Recalcular líneas SVG cuando el tablero ya es visible
+                requestAnimationFrame(() => requestAnimationFrame(redrawMatchLines));
+            }
+        }
+
+        // ================= JUEGO 1: LOS DOS FRASCOS =================
+        let upperIndex = 0;
+        let lowerIndex = 0;
+        let selectedTile = null;
+        let dragState = null;
+
+        function initJarsGame() {
+            upperIndex = 0;
+            lowerIndex = 0;
+            clearSelectedTile();
+
+            document.getElementById('jar-upper').innerHTML = '';
+            document.getElementById('jar-lower').innerHTML = '';
+            setStatus(
+                'jars-status',
+                'Arrastra o toca una letra y luego toca su frasco en orden alfabético (empezando por la A y la a).'
+            );
+            updateBadges();
+
+            const pool = document.getElementById('letters-pool');
+            pool.innerHTML = '';
+
+            // Crear las 54 fichas (27 mayúsculas + 27 minúsculas) mezcladas
+            const tiles = [];
+            ALPHABET_UPPER.forEach((char, i) => tiles.push({ char, type: 'upper', order: i }));
+            ALPHABET_LOWER.forEach((char, i) => tiles.push({ char, type: 'lower', order: i }));
+
+            shuffle(tiles).forEach(item => {
+                const div = document.createElement('div');
+                div.className = `letter-tile ${item.type}`;
+                div.textContent = item.char;
+                div.id = `tile-${item.type}-${item.order}`;
+                div.dataset.char = item.char;
+                div.dataset.type = item.type;
+                div.dataset.order = item.order;
+                div.addEventListener('pointerdown', onTilePointerDown);
+                pool.appendChild(div);
+            });
+        }
+
+        // Mecánica doble: detecta si el usuario arrastra (Pointer Events) o hace clic/toque
+        function onTilePointerDown(e) {
+            const tile = e.currentTarget;
+            if (tile.classList.contains('in-jar')) return;
+            e.preventDefault();
+
+            tile.classList.remove('hint-glow');
+            const rect = tile.getBoundingClientRect();
+
+            dragState = {
+                tile,
+                startX: e.clientX,
+                startY: e.clientY,
+                offsetX: e.clientX - rect.left,
+                offsetY: e.clientY - rect.top,
+                moved: false,
+                placeholder: null,
+                width: rect.width,
+                height: rect.height
+            };
+
+            window.addEventListener('pointermove', onTilePointerMove);
+            window.addEventListener('pointerup', onTilePointerUp);
+            window.addEventListener('pointercancel', onTilePointerUp);
+        }
+
+        function onTilePointerMove(e) {
+            if (!dragState) return;
+            const dx = Math.abs(e.clientX - dragState.startX);
+            const dy = Math.abs(e.clientY - dragState.startY);
+
+            // Solo activar arrastre visual si se mueve más de 6px
+            if (!dragState.moved && (dx > 6 || dy > 6)) {
+                dragState.moved = true;
+                clearSelectedTile();
+
+                const { tile, width, height } = dragState;
+                const placeholder = document.createElement('div');
+                placeholder.style.width = width + 'px';
+                placeholder.style.height = height + 'px';
+                placeholder.style.visibility = 'hidden';
+                tile.parentNode.insertBefore(placeholder, tile);
+                dragState.placeholder = placeholder;
+
+                tile.classList.add('dragging');
+                tile.style.width = width + 'px';
+                tile.style.height = height + 'px';
+            }
+
+            if (dragState.moved) {
+                dragState.tile.style.left = (e.clientX - dragState.offsetX) + 'px';
+                dragState.tile.style.top = (e.clientY - dragState.offsetY) + 'px';
+
+                const jar = getJarAtPoint(e.clientX, e.clientY);
+                document.querySelectorAll('.jar').forEach(j => {
+                    j.classList.toggle('drag-over', j === jar);
+                });
+            }
+        }
+
+        function onTilePointerUp(e) {
+            if (!dragState) return;
+            const { tile, moved, placeholder } = dragState;
+
+            window.removeEventListener('pointermove', onTilePointerMove);
+            window.removeEventListener('pointerup', onTilePointerUp);
+            window.removeEventListener('pointercancel', onTilePointerUp);
+            document.querySelectorAll('.jar').forEach(j => j.classList.remove('drag-over'));
+
+            if (moved) {
+                // Final de arrastre (drag & drop)
+                tile.classList.remove('dragging');
+                tile.style.left = '';
+                tile.style.top = '';
+                tile.style.width = '';
+                tile.style.height = '';
+
+                const targetJar = getJarAtPoint(e.clientX, e.clientY);
+                if (placeholder) placeholder.remove();
+
+                if (targetJar) {
+                    validateAndPlaceTile(tile, targetJar.dataset.jar);
+                } else {
+                    document.getElementById('letters-pool').appendChild(tile);
+                }
+            } else {
+                // Clic / toque rápido: seleccionar o deseleccionar la ficha
+                if (selectedTile === tile) {
+                    clearSelectedTile();
+                } else {
+                    clearSelectedTile();
+                    selectedTile = tile;
+                    tile.classList.add('selected');
+                    document.querySelectorAll('.jar').forEach(j => j.classList.add('tap-ready'));
+                    setStatus(
+                        'jars-status',
+                        `Letra "${tile.dataset.char}" seleccionada. Ahora toca el frasco de ${tile.dataset.type === 'upper' ? 'MAYÚSCULAS (rojo)' : 'minúsculas (azul)'}.`
+                    );
+                }
+            }
+
+            dragState = null;
+        }
+
+        function handleJarClick(jarType) {
+            if (!selectedTile) return;
+            const tile = selectedTile;
+            clearSelectedTile();
+            validateAndPlaceTile(tile, jarType);
+        }
+
+        function clearSelectedTile() {
+            if (selectedTile) {
+                selectedTile.classList.remove('selected');
+                selectedTile = null;
+            }
+            document.querySelectorAll('.jar').forEach(j => j.classList.remove('tap-ready'));
+        }
+
+        function getJarAtPoint(x, y) {
+            for (const jar of document.querySelectorAll('.jar')) {
+                const r = jar.getBoundingClientRect();
+                if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+                    return jar;
+                }
+            }
+            return null;
+        }
+
+        // Validación estricta de frasco (mayúscula/minúscula) y orden alfabético
+        function validateAndPlaceTile(tile, jarType) {
+            const letterType = tile.dataset.type;
+            const letterOrder = parseInt(tile.dataset.order, 10);
+            const letterChar = tile.dataset.char;
+            const pool = document.getElementById('letters-pool');
+            const targetJar = document.getElementById(jarType === 'upper' ? 'jar-upper' : 'jar-lower');
+
+            if (letterType !== jarType) {
+                const msg = jarType === 'upper'
+                    ? `¡Ups! "${letterChar}" es minúscula. Va en el frasco azul.`
+                    : `¡Ups! "${letterChar}" es mayúscula. Va en el frasco rojo.`;
+                setStatus('jars-status', msg, 'error');
+                speakText(msg);
+                pool.appendChild(tile);
+                return;
+            }
+
+            const expectedOrder = jarType === 'upper' ? upperIndex : lowerIndex;
+            const expectedChar = jarType === 'upper' ? ALPHABET_UPPER[expectedOrder] : ALPHABET_LOWER[expectedOrder];
+
+            if (letterOrder !== expectedOrder) {
+                const msg = `Todavía no toca la "${letterChar}". Busca primero la "${expectedChar}".`;
+                setStatus('jars-status', msg, 'error');
+                speakText(msg);
+                pool.appendChild(tile);
+                return;
+            }
+
+            // Acierto: guardar en el frasco correspondiente
+            tile.classList.add('in-jar');
+            tile.classList.remove('hint-glow', 'selected');
+            targetJar.appendChild(tile);
+
+            if (jarType === 'upper') upperIndex++;
+            else lowerIndex++;
+
+            updateBadges();
+
+            if (upperIndex === ALPHABET_UPPER.length && lowerIndex === ALPHABET_LOWER.length) {
+                const winMsg = '¡Felicidades! ¡Completaste todo el alfabeto en los dos frascos!';
+                setStatus('jars-status', '🎉 ' + winMsg + ' 🎉', 'success');
+                speakText(winMsg);
+            } else {
+                const okMsg = `¡Muy bien! Pusiste la "${letterChar}" en el frasco de ${jarType === 'upper' ? 'MAYÚSCULAS' : 'minúsculas'}.`;
+                setStatus('jars-status', okMsg, 'success');
+                speakText(`¡Muy bien! ${letterChar}`);
+            }
+        }
+
+        function updateBadges() {
+            const upBadge = document.getElementById('next-upper-badge');
+            const lowBadge = document.getElementById('next-lower-badge');
+
+            upBadge.innerHTML = upperIndex < ALPHABET_UPPER.length
+                ? `Siguiente: <strong>${ALPHABET_UPPER[upperIndex]}</strong>`
+                : '¡Completado! 🎉';
+
+            lowBadge.innerHTML = lowerIndex < ALPHABET_LOWER.length
+                ? `Siguiente: <strong>${ALPHABET_LOWER[lowerIndex]}</strong>`
+                : '¡Completado! 🎉';
+        }
+
+        function speakNextHint() {
+            document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+
+            if (upperIndex < ALPHABET_UPPER.length) {
+                const nextChar = ALPHABET_UPPER[upperIndex];
+                const msg = `Busca la letra ${nextChar} mayúscula y llévala al frasco rojo.`;
+                setStatus('jars-status', `💡 Pista: ${msg}`);
+                speakText(msg);
+                const tile = document.getElementById(`tile-upper-${upperIndex}`);
+                if (tile) tile.classList.add('hint-glow');
+            } else if (lowerIndex < ALPHABET_LOWER.length) {
+                const nextChar = ALPHABET_LOWER[lowerIndex];
+                const msg = `Busca la letra ${nextChar} minúscula y llévala al frasco azul.`;
+                setStatus('jars-status', `💡 Pista: ${msg}`);
+                speakText(msg);
+                const tile = document.getElementById(`tile-lower-${lowerIndex}`);
+                if (tile) tile.classList.add('hint-glow');
+            } else {
+                const msg = '¡Ya terminaste todo el alfabeto! ¡Excelente trabajo!';
+                setStatus('jars-status', msg, 'success');
+                speakText(msg);
+            }
+        }
+
+        function speakFullAlphabet() {
+            speakText('A, B, C, D, E, F, G, H, I, J, K, L, M, N, Ñ, O, P, Q, R, S, T, U, V, W, X, Y, Z.');
+        }
+
+        // ================= JUEGO 2: UNE LAS PAREJAS =================
+        let selectedUpper = null;
+        let selectedLower = null;
+        let matchedPairs = [];
+
+        function initMatchGame() {
+            selectedUpper = null;
+            selectedLower = null;
+            matchedPairs = [];
+            document.getElementById('match-lines').innerHTML = '';
+            setStatus(
+                'match-status',
+                'Toca una letra de arriba (MAYÚSCULA) y luego su pareja de abajo (minúscula).'
+            );
+
+            const upperRow = document.getElementById('upper-row');
+            const lowerRow = document.getElementById('lower-row');
+            upperRow.innerHTML = '';
+            lowerRow.innerHTML = '';
+
+            // Fila superior: 27 mayúsculas en orden
+            ALPHABET_UPPER.forEach((char, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'match-btn upper';
+                btn.textContent = char;
+                btn.dataset.index = idx;
+                btn.onclick = () => selectMatchBtn(btn, 'upper');
+                upperRow.appendChild(btn);
+            });
+
+            // Fila inferior: 27 minúsculas mezcladas
+            const shuffledLower = shuffle(ALPHABET_LOWER.map((char, idx) => ({ char, idx })));
+            shuffledLower.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'match-btn lower';
+                btn.textContent = item.char;
+                btn.dataset.index = item.idx;
+                btn.onclick = () => selectMatchBtn(btn, 'lower');
+                lowerRow.appendChild(btn);
+            });
+        }
+
+        function selectMatchBtn(btn, type) {
+            if (btn.classList.contains('matched')) return;
+
+            if (type === 'upper') {
+                if (selectedUpper) selectedUpper.classList.remove('selected');
+                selectedUpper = btn;
+                btn.classList.add('selected');
+            } else {
+                if (selectedLower) selectedLower.classList.remove('selected');
+                selectedLower = btn;
+                btn.classList.add('selected');
+            }
+
+            if (selectedUpper && selectedLower) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            if (selectedUpper.dataset.index === selectedLower.dataset.index) {
+                selectedUpper.classList.remove('selected');
+                selectedLower.classList.remove('selected');
+                selectedUpper.classList.add('matched');
+                selectedLower.classList.add('matched');
+
+                matchedPairs.push({ upper: selectedUpper, lower: selectedLower });
+                redrawMatchLines();
+
+                const upperChar = selectedUpper.textContent;
+                const lowerChar = selectedLower.textContent;
+
+                if (matchedPairs.length === ALPHABET_UPPER.length) {
+                    const winMsg = '¡Lo lograste! Uniste todas las mayúsculas con sus minúsculas.';
+                    setStatus('match-status', '🎉 ' + winMsg + ' 🎉', 'success');
+                    speakText(winMsg);
+                } else {
+                    const okMsg = `¡Excelente! Uniste la "${upperChar}" con la "${lowerChar}".`;
+                    setStatus('match-status', okMsg, 'success');
+                    speakText(`¡Muy bien! ${upperChar}`);
+                }
+
+                selectedUpper = null;
+                selectedLower = null;
+            } else {
+                const u = selectedUpper;
+                const l = selectedLower;
+                u.classList.add('wrong');
+                l.classList.add('wrong');
+
+                setStatus('match-status', '¡Esa no es su pareja! Inténtalo de nuevo.', 'error');
+                speakText('Inténtalo de nuevo');
+
+                setTimeout(() => {
+                    u.classList.remove('wrong', 'selected');
+                    l.classList.remove('wrong', 'selected');
+                }, 480);
+
+                selectedUpper = null;
+                selectedLower = null;
+            }
+        }
+
+        // Dibuja líneas verdes SVG exactas entre cada pareja unida
+        function redrawMatchLines() {
+            const svg = document.getElementById('match-lines');
+            const board = document.getElementById('matching-board');
+            if (!svg || !board) return;
+
+            const boardRect = board.getBoundingClientRect();
+            if (boardRect.width === 0 || boardRect.height === 0) return;
+
+            svg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
+            svg.innerHTML = '';
+
+            matchedPairs.forEach(pair => {
+                const r1 = pair.upper.getBoundingClientRect();
+                const r2 = pair.lower.getBoundingClientRect();
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', r1.left + r1.width / 2 - boardRect.left);
+                line.setAttribute('y1', r1.bottom - boardRect.top);
+                line.setAttribute('x2', r2.left + r2.width / 2 - boardRect.left);
+                line.setAttribute('y2', r2.top - boardRect.top);
+                line.setAttribute('stroke', '#52B788');
+                line.setAttribute('stroke-width', '4');
+                line.setAttribute('stroke-linecap', 'round');
+                svg.appendChild(line);
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            requestAnimationFrame(redrawMatchLines);
+        });
+
+        // Inicializar ambos juegos al cargar
+        initJarsGame();
+        initMatchGame();
+    </script>
+</body>
+</html>
